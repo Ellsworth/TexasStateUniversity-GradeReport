@@ -1,0 +1,101 @@
+---
+title: "Texas State University Grade Distributions"
+format: html
+---
+
+This website allows you to view the grade distribution for any class at TXST. Select a class from the dropdown menu to view its grade distribution.
+
+```{ojs}
+//| echo: false
+data = FileAttachment("data/combined_semesters.csv").csv({typed: true})
+```
+```{ojs}
+//| echo: false
+viewof semesterFilter = Inputs.select(["All", ...[...new Set(data.map(d => d.Semester).filter(Boolean))].sort()], {label: "Semester:"})
+```
+```{ojs}
+//| echo: false
+filteredData0 = semesterFilter === "All" ? data : data.filter(d => d.Semester === semesterFilter)
+```
+```{ojs}
+//| echo: false
+viewof subjectFilter = Inputs.select(["All", ...[...new Set(filteredData0.map(d => d.Subject).filter(Boolean))].sort()], {label: "Subject:"})
+```
+```{ojs}
+//| echo: false
+filteredData1 = subjectFilter === "All" ? filteredData0 : filteredData0.filter(d => d.Subject === subjectFilter)
+```
+```{ojs}
+//| echo: false
+viewof catalogFilter = Inputs.select(["All", ...[...new Set(filteredData1.map(d => String(d["Catalog Nbr"])).filter(Boolean))].sort()], {label: "Course ID:"})
+```
+```{ojs}
+//| echo: false
+filteredData2 = catalogFilter === "All" ? filteredData1 : filteredData1.filter(d => String(d["Catalog Nbr"]) === catalogFilter)
+```
+```{ojs}
+//| echo: false
+viewof instructorFilter = Inputs.select(["All", ...[...new Set(filteredData2.map(d => d["Instructor 1"]).filter(Boolean))].sort()], {label: "Instructor 1:"})
+```
+```{ojs}
+//| echo: false
+filteredData3 = instructorFilter === "All" ? filteredData2 : filteredData2.filter(d => d["Instructor 1"] === instructorFilter)
+```
+```{ojs}
+//| echo: false
+classOptions = ["All (Aggregated)", ...filteredData3.map(d => `${d.Subject} ${d["Catalog Nbr"]} - ${d.Section}`)]
+viewof selectedClass = Inputs.select(classOptions, {label: "Select Class:"})
+```
+```{ojs}
+//| echo: false
+grades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F", "CR", "I", "NC", "W", "P"]
+
+gradeData = grades.map(g => {
+  if (selectedClass === "All (Aggregated)") {
+    return {
+      grade: g,
+      count: filteredData3.reduce((sum, d) => sum + (d[g] == null || d[g] === "" ? 0 : +d[g]), 0)
+    };
+  } else {
+    const selectedRow = filteredData3.find(d => `${d.Subject} ${d["Catalog Nbr"]} - ${d.Section}` === selectedClass);
+    return {
+      grade: g,
+      count: selectedRow ? (selectedRow[g] == null || selectedRow[g] === "" ? 0 : +selectedRow[g]) : 0
+    };
+  }
+})
+
+Plot.plot({
+  width: 800,
+  height: 400,
+  marginTop: 40,
+  marginBottom: 40,
+  x: { domain: grades, label: "Grade" },
+  y: { label: "Number of Students", grid: true },
+  marks: [
+    Plot.barY(gradeData, { x: "grade", y: "count", fill: "steelblue", title: d => `${d.grade}: ${d.count}` }),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+passingGrades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "CR", "P"]
+
+totalStudents = gradeData.reduce((sum, d) => sum + d.count, 0)
+
+passingStudents = gradeData
+  .filter(d => passingGrades.includes(d.grade))
+  .reduce((sum, d) => sum + d.count, 0)
+
+passRate = totalStudents === 0 ? "N/A" : `${passingStudents} / ${totalStudents} (${(passingStudents / totalStudents * 100).toFixed(1)}%)`
+
+html`<p><strong>Pass Rate (C or better):</strong> ${passRate}</p>`
+```
+
+### About
+* This website provides transparency into course grading trends at Texas State University. The data presented here was obtained via a Texas Public Information Act (TPIA) request submitted to the University System’s Office of General Counsel.
+* This project is independent and is not affiliated with, endorsed by, or sponsored by Texas State University.
+* This website is built using [Quarto](https://quarto.org/).
+* [GitHub](https://github.com/Ellsworth/TexasStateUniversity-GradeReport).

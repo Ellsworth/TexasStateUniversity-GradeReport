@@ -1,0 +1,11 @@
+name = "texas-state-grade-report"
+compatibility_date = "2026-03-16"
+
+[assets]
+directory = "./static"
+binding = "ASSETS"
+
+# If you use a custom domain, you can specify it here
+# [route]
+# pattern = "grades.yourdomain.com"
+# zone_name = "yourdomain.com"
