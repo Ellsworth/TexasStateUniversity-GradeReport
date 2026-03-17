@@ -1,0 +1,76 @@
+---
+title: "Grade Statistics"
+format: html
+---
+
+This page provides an analysis of grade distributions across all classes at Texas State University, focusing on pass rates for standard letter-grade courses.
+
+```{ojs}
+//| echo: false
+data = FileAttachment("data/combined_semesters.csv").csv({typed: true})
+```
+
+```{ojs}
+//| echo: false
+letterGrades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F"]
+passCols = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-"]
+
+// Filter for classes with at least one letter grade and calculate rates
+statsData = data
+  .filter(d => letterGrades.some(g => d[g] > 0))
+  .map(d => {
+    const total = letterGrades.reduce((sum, g) => sum + (+d[g] || 0), 0) + 
+                  (+d.CR || 0) + (+d.I || 0) + (+d.NC || 0) + (+d.W || 0) + (+d.P || 0);
+    const passing = passCols.reduce((sum, g) => sum + (+d[g] || 0), 0);
+    return {
+      ...d,
+      total_students: total,
+      pass_rate: total > 0 ? passing / total : 0
+    };
+  })
+```
+
+## Aggregate Statistics
+
+```{ojs}
+//| echo: false
+meanPassRate = d3.mean(statsData, d => d.pass_rate)
+medianPassRate = d3.median(statsData, d => d.pass_rate)
+
+html`<ul>
+  <li><strong>Total Classes Analyzed:</strong> ${statsData.length}</li>
+  <li><strong>Mean Pass Rate:</strong> ${(meanPassRate * 100).toFixed(1)}%</li>
+  <li><strong>Median Pass Rate:</strong> ${(medianPassRate * 100).toFixed(1)}%</li>
+</ul>`
+```
+
+## Worst 100 Pass Rates
+
+Below are the 100 classes with the lowest pass rates (C- or better), excluding non-letter grade courses.
+
+```{ojs}
+//| echo: false
+worst100 = statsData
+  .filter(d => d.pass_rate > 0)
+  .sort((a, b) => d3.ascending(a.pass_rate, b.pass_rate))
+  .slice(0, 100)
+
+Inputs.table(worst100, {
+  columns: ["Subject", "Catalog Nbr", "Section", "Instructor 1", "pass_rate", "total_students"],
+  header: {
+    pass_rate: "Pass Rate",
+    total_students: "Total"
+  },
+  format: {
+    pass_rate: d => (d * 100).toFixed(1) + "%"
+  },
+  width: {
+    Subject: 80,
+    "Catalog Nbr": 100,
+    Section: 80,
+    "Instructor 1": 250,
+    pass_rate: 100,
+    total_students: 80
+  }
+})
+```

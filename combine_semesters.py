@@ -2,7 +2,6 @@ import pandas as pd
 
 semesters = {
     "Spring 2025": "data/Spring 2025.csv",
-    "Fall 2025": "data/Fall 2025.csv",
 }
 
 combined_data = []

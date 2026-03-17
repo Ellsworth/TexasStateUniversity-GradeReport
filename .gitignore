@@ -12,3 +12,5 @@ wheels/
 # Generated files
 static/
 data/combined_semesters.csv
+/.quarto/
+_site/

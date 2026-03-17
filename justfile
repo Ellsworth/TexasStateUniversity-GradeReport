@@ -1,17 +1,21 @@
 default:
     uv run combine_semesters.py
-    nix-shell -p quarto --run "quarto render index.qmd"
+    # Render the whole site to the default '_site' directory
+    nix-shell -p quarto --run "quarto render"
+    # Clean and rebuild the static directory
     rm -rf static/
+    mkdir -p static
+    cp -r _site/* static/
+    # Ensure data is available for interactive components
     mkdir -p static/data
-    mv index.html static/
-    mv index_files static/
     cp data/combined_semesters.csv static/data/
 
 clean:
     rm -rf static
+    rm -rf _site
 
 devhost:
-    caddy file-server --browse --root ./static --listen :8111
+    nix-shell -p caddy --run "caddy file-server --browse --root ./static --listen :8111"
 
 deploy-worker:
     npx wrangler deploy
