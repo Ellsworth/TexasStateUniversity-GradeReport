@@ -14,3 +14,5 @@ static/
 data/combined_semesters.csv
 /.quarto/
 _site/
+.wrangler/
+.env

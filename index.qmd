@@ -5,6 +5,8 @@ format: html
 
 This website allows you to view the grade distribution for any class at TXST. Select a class from the dropdown menu to view its grade distribution.
 
+> **Note:** Waiting on Texas State University to respond to my TPIA request. This data is incorrect.
+
 ```{ojs}
 //| echo: false
 data = FileAttachment("data/combined_semesters.csv").csv({typed: true})
@@ -97,5 +99,6 @@ html`<p><strong>Pass Rate (C or better):</strong> ${passRate}</p>`
 ### About
 * This website provides transparency into course grading trends at Texas State University. The data presented here was obtained via a Texas Public Information Act (TPIA) request submitted to the University System’s Office of General Counsel.
 * This project is independent and is not affiliated with, endorsed by, or sponsored by Texas State University.
-* This website is built using [Quarto](https://quarto.org/).
-* [GitHub](https://github.com/Ellsworth/TexasStateUniversity-GradeReport).
+* This website was inspired by [UTD Grades](https://www.utdgrades.com/) and [UT Grades+](https://www.utgradesplus.com/).
+
+> Built by [Erich Ellsworth](https://kg5key.com/) using [Quarto](https://quarto.org/) and [Cloudflare Workers](https://workers.cloudflare.com/). Fork this project on [GitHub](https://github.com/Ellsworth/TexasStateUniversity-GradeReport).

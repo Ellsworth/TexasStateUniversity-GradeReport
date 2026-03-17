@@ -18,4 +18,4 @@ devhost:
     nix-shell -p caddy --run "caddy file-server --browse --root ./static --listen :8111"
 
 deploy-worker:
-    npx wrangler deploy
+    nix-shell -p nodejs_24 --run "npx wrangler deploy"
